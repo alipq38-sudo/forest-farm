@@ -15,6 +15,9 @@ jobs:
           mkdir www && cp index.html www/
           npx cap init ForestFarm com.forestfarm.game --web-dir=www
           npx cap add android
+          command -v convert || sudo apt-get install -y imagemagick
+          for f in android/app/src/main/res/mipmap-*/ic_launcher*.png; do convert icon.png -resize "$(identify -format '%wx%h!' $f)" $f; done
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
           cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with: {name: ForestFarm-apk, path: android/app/build/outputs/apk/debug/app-debug.apk}
