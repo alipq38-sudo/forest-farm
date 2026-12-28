@@ -39,11 +39,13 @@ button{background:linear-gradient(#ffe9b0,#f2b84b);color:#3a2416;border-color:#7
 <button id="mute" style="position:fixed;left:64px;top:calc(62px + env(safe-area-inset-top,0px))">🔊</button>
 <div id="menu" class="ov"><div style="font-size:64px">🐔🦆🦃</div><h1 style="margin:0">مزرعة الغابة</h1><button id="go">▶ متابعة اللعب</button><button id="multi">👥 لعب مع صديق</button><button id="savebtn">💾 حفظ التقدم</button><button id="help">❓ طريقة اللعب</button><button id="new">🆕 لعبة جديدة</button><div id="note" style="max-width:280px;text-align:center"></div></div>
 <div id="namer" class="ov" style="display:none"><b>اسم الحظيرة</b><input id="nm" maxlength="14" style="font:18px Tahoma;padding:10px;width:220px;user-select:text;-webkit-user-select:text"><button id="nmok">حفظ الاسم</button></div>
-<div id="net" class="ov" style="display:none"><b style="font-size:22px">👥 لعب مع صديق</b><button id="hostb">إنشاء غرفة</button><input id="code" inputmode="numeric" maxlength="5" placeholder="رمز الغرفة" style="font:22px Tahoma;text-align:center;width:220px;padding:10px;user-select:text;-webkit-user-select:text"><button id="joinb">دخول الغرفة</button><div id="ns" style="text-align:center;max-width:280px"></div><button id="netx">رجوع</button></div>
+<div id="net" class="ov" style="display:none"><b style="font-size:22px">👥 لعب مع صديق</b><button id="oldb">🔑 فتح غرفتي السابقة</button><button id="hostb">➕ غرفة جديدة</button><input id="code" inputmode="numeric" maxlength="5" placeholder="رمز الغرفة" style="font:22px Tahoma;text-align:center;width:220px;padding:10px;user-select:text;-webkit-user-select:text"><button id="joinb">دخول الغرفة</button><div id="ns" style="text-align:center;max-width:280px"></div><button id="netx">رجوع</button></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="act" style="position:fixed;right:10px;bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;max-width:55%"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>window.Peer||document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
 <script>
 const $=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),T=THREE;
 const E=[{n:'صغيرة',v:2,s:.8,c:0xfff6e6},{n:'وسط',v:4,s:1,c:0xf0cfa0},{n:'كبيرة',v:7,s:1.3,c:0xc98a55},{n:'ذهبية',v:25,s:1.15,c:0xffc61a},{n:'بط',v:9,s:1.25,c:0xd5ead8},{n:'رومي',v:15,s:1.45,c:0xe3cdb0}];
@@ -179,7 +181,8 @@ function actions(){const A=[];
 let last=performance.now(),save=0,sig='',list=[];
 $('act').onclick=e=>{const a=list[e.target.dataset.k];if(!a)return;if(guest&&a[1]!==openShop&&!a[0].startsWith('✏️'))send({t:'act',k:a[0],me:mine()});else a[1]()};
 let paused=true,naming=0,armed=false;
-function save_(){if(guest)return false;try{localStorage.setItem('farm2',JSON.stringify(S));return true}catch(e){return false}}
+let gkey='',rm=null;const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+function save_(){if(guest){if(!gkey)return false;try{localStorage.setItem(gkey,JSON.stringify(mine()));return true}catch(e){return false}}try{localStorage.setItem('farm2',JSON.stringify(S));return true}catch(e){return false}}
 function ask(i){naming=i;paused=true;$('nm').value=S.coops[i].name;$('namer').style.display='flex'}
 $('nmok').onclick=()=>{if(guest)send({t:'name',i:naming,n:$('nm').value.trim()});S.coops[naming].name=$('nm').value.trim()||S.coops[naming].name;buildCoop(naming);$('namer').style.display='none';paused=false;save_()};
 const menu=v=>{paused=v;$('menu').style.display=v?'flex':'none';$('note').textContent='';armed=false};
@@ -203,7 +206,8 @@ function onData(m){
   const P=cam.position,keep=[P.x,P.z,S.carton,S.box,S.spare];P.x=m.me.p[0];P.z=m.me.p[1];S.carton=m.me.carton;S.box=m.me.box;S.spare=m.me.spare;cap='';
   try{if(m.t==='act'){const a=actions().find(a=>a[0]===m.k);if(a&&a[1]!==openShop)a[1]()}else shopPages()[m.tab]?.[m.k]?.[4]()}
   finally{send({t:'inv',carton:S.carton,box:S.box,spare:S.spare,msg:cap});cap=null;[P.x,P.z,S.carton,S.box,S.spare]=keep;fill()}return}
- if(m.t==='inv'){S.carton=m.carton;S.box=m.box;S.spare=m.spare;fill();if(m.msg)say(m.msg);return}
+ if(m.t==='hello'){gkey='guest-'+m.id;const g=load(gkey);if(g){S.carton=g.carton;S.box=g.box;S.spare=g.spare;cam.position.x=g.p[0];cam.position.z=g.p[1];yaw=g.p[2];fill();say('رجع تقدمك في هذه الغرفة')}return}
+ if(m.t==='inv'){S.carton=m.carton;S.box=m.box;S.spare=m.spare;fill();save_();if(m.msg)say(m.msg);return}
  if(m.t!=='s')return;Object.assign(S,m.S);fix();showFriend(m.p);
  const cs=JSON.stringify(S.coops.map(c=>c&&[c.type,c.name]));if(cs!==coopSig){coopSig=cs;S.coops.forEach((c,i)=>buildCoop(i))}
  const bs=cs+S.coops.map(c=>c?c.birds.map(d=>d.k):'').join('|');if(bs!==birdSig){birdSig=bs;birds.forEach(b=>scene.remove(b.g));birds.length=0;S.coops.forEach((c,i)=>c&&c.birds.forEach(d=>spawn(i,d)))}
@@ -211,15 +215,19 @@ function onData(m){
  for(let k=eggs.length-1;k>=0;k--)if(!m.eggs.some(e=>e[0]===eggs[k].id)){scene.remove(eggs[k].m);eggs.splice(k,1)}
  for(const[id,t,x,z]of m.eggs)if(!eggs.some(e=>e.id===id))eggs.push({id,t,m:egg(t,scene,x,.16,z)});
  buildInc()}
-function wire(c){conn=c;c.on('open',()=>{$('net').style.display='none';menu(false);say('اتصل صديقك 🎉')});c.on('data',onData);c.on('close',()=>{friend.visible=false;conn=null;if(guest){alert('انقطع الاتصال');location.reload()}else say('خرج صديقك')})}
-function net(join){if(typeof Peer==='undefined')return $('ns').textContent='لا يوجد اتصال بالإنترنت';
- const code=join?$('code').value.trim():String(Math.floor(10000+Math.random()*90000));if(code.length!==5)return $('ns').textContent='اكتب الرمز من 5 أرقام';
+function wire(c){conn=c;c.on('open',()=>{if(!guest&&rm)send({t:'hello',id:rm.id});$('net').style.display='none';menu(false);say('اتصل صديقك 🎉')});c.on('data',onData);c.on('close',()=>{save_();friend.visible=false;conn=null;if(guest){alert('انقطع الاتصال');location.reload()}else say('خرج صديقك')})}
+let room_='';
+function invite(){if(location.hostname==='localhost'){const t='العب معي في مزرعة الغابة، رمز الغرفة: '+room_;if(navigator.share)navigator.share({text:t}).catch(()=>{});else say('أرسل الرمز '+room_+' لصديقك');return}const u=location.origin+location.pathname+'?room='+room_;if(navigator.share)navigator.share({title:'مزرعة الغابة',text:'العب معي',url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>say('نُسخ رابط الدعوة'));else prompt('انسخ الرابط',u)}
+function net(join,again){if(typeof Peer==='undefined')return $('ns').textContent='لا يوجد اتصال بالإنترنت';
+ const old=again&&load('room');const code=join?$('code').value.trim():old?old.code:String(Math.floor(10000+Math.random()*90000));if(code.length!==5)return $('ns').textContent='اكتب الرمز من 5 أرقام';
  peer&&peer.destroy();$('ns').textContent='جارٍ الاتصال...';peer=join?new Peer():new Peer('forestfarm-'+code);
  const fail=t=>$('ns').textContent=t,timer=setTimeout(()=>{if(!peer.open)fail('لم يتم الاتصال بالخادم. هذه الصفحة قد تمنع الاتصال، شغّل اللعبة من رابط GitHub Pages')},9000);
  peer.on('error',e=>{clearTimeout(timer);fail(e.type==='peer-unavailable'?'لا توجد غرفة بهذا الرمز':e.type==='unavailable-id'?'الرمز مستخدم، اضغط إنشاء غرفة مرة أخرى':'تعذر الاتصال. تأكد من الإنترنت، وشغّل اللعبة من رابط GitHub Pages')});
- peer.on('open',()=>{if(join){save_();guest=true;eggs.forEach(e=>scene.remove(e.m));eggs.length=0;S.carton=[];S.box=0;S.spare=[];fill();wire(peer.connect('forestfarm-'+code,{reliable:true}))}else $('ns').innerHTML='✅ الغرفة جاهزة، أرسل الرمز لصديقك<div style="font-size:44px;letter-spacing:6px;user-select:text">'+code+'</div>بانتظار دخوله...'});
+ peer.on('open',()=>{clearTimeout(timer);if(join){if(guest)return;const c=peer.connect('forestfarm-'+code,{reliable:true});c.on('open',()=>{save_();guest=true;eggs.forEach(e=>scene.remove(e.m));eggs.length=0;S.carton=[];S.box=0;S.spare=[];fill()});wire(c)}else{rm=old||rm&&rm.code===code&&rm||{code,id:code+'-'+Date.now().toString(36)};try{localStorage.setItem('room',JSON.stringify(rm))}catch(e){}$('oldb').style.display='';room_=code;$('ns').innerHTML='✅ الغرفة جاهزة<div style="font-size:44px;letter-spacing:6px;user-select:text">'+code+'</div><button id="inv">📨 إرسال رابط الدعوة</button>';$('inv').onclick=invite}});
+ peer.on('disconnected',()=>{if(!peer.destroyed)setTimeout(()=>peer.disconnected&&!peer.destroyed&&peer.reconnect(),1000)});
  if(!join)peer.on('connection',c=>{if(conn&&conn.open)return c.close();wire(c)})}
-$('multi').onclick=()=>$('net').style.display='flex';$('netx').onclick=()=>$('net').style.display='none';$('hostb').onclick=()=>{if(!guest)net(false)};$('joinb').onclick=()=>net(true);
+$('multi').onclick=()=>$('net').style.display='flex';$('netx').onclick=()=>$('net').style.display='none';$('hostb').onclick=()=>{if(!guest){if(conn)conn.close();conn=null;rm=null;net(false)}};$('oldb').onclick=()=>{if(!guest&&!(conn&&conn.open))net(false,true)};$('oldb').style.display=load('room')?'':'none';$('joinb').onclick=()=>net(true);
+const invited=typeof location!=='undefined'&&new URLSearchParams(location.search).get('room');if(invited){$('code').value=invited;$('net').style.display='flex';$('ns').textContent='اضغط «دخول الغرفة»'}
 function loop(now){const dt=paused&&!conn?0:Math.min((now-last)/1000,.05);last=now;
  const f=-jy+(keys.ArrowUp||0)-(keys.ArrowDown||0),s=jx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),p=cam.position;
  const sp=4.5*dt,nx=Math.max(-25,Math.min(25,p.x+(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp)),nz=Math.max(-20,Math.min(21,p.z+(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp)),stuck=hit(p.x,p.z);
@@ -244,7 +252,7 @@ function loop(now){const dt=paused&&!conn?0:Math.min((now-last)/1000,.05);last=n
  list=actions();const n=list.map(a=>a[0]).join('|');if(n!==sig){sig=n;$('act').innerHTML=list.map((a,k)=>`<button data-k="${k}">${a[0]}</button>`).join('')}
  $('money').textContent=S.money;$('eggs').textContent=S.box?S.carton.length+'/'+S.box:'لا علبة';$('num').textContent=birds.length;
  $('info').textContent=I&&I.egg?`الحاضنة: ${Math.ceil(I.left)} ثانية`:S.coops.map((c,i)=>c?`${c.name}: علف ${Math.round(c.food)}% ماء ${Math.round(c.water)}%`:'').map((v,k)=>v&&near(PL[k][0],PL[k][1],7)?v:'').join('');
- if((save+=dt)>2){save=0;try{localStorage.setItem('farm2',JSON.stringify(S))}catch(e){}}
+ if((save+=dt)>2){save=0;save_()}
  ren.render(scene,cam);requestAnimationFrame(loop)}
 say('أنت في الغابة ومعك 150$. اشترِ حظيرة وعلبة ودجاجة');requestAnimationFrame(loop);
 </script>
