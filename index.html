@@ -80,7 +80,7 @@ for(let i=0;i<90;i++){const x=R(-25,25),z=R(-20,21);if(Math.abs(x)<4)continue;co
 for(let i=0;i<70;i++){const a=i/70*6.283,g=group(Math.cos(a)*R(30,36),Math.sin(a)*R(25,31));for(let k=0;k<5;k++)oval(R(.6,1.2),R(.5,1),R(.6,1.2),[0x3f7f2c,0x55993a,0x6aab44][k%3],R(-1,1),R(.5,1.8),R(-1,1),g)}
 const shop=group(-8,10);for(const[a,b]of[[-2.4,0],[2.4,.3],[2.5,-.4]]){box(.7,.7,.7,0xb57f45,a,.35,b,shop);oval(.3,.4,.3,0xd8c08a,a,.95,b,shop)}box(3.4,1,1.2,0x9a6236,0,.5,0,shop);box(3.6,.1,1.4,0xd9a45b,0,1.05,0,shop);for(const x of[-1.6,1.6])for(const z of[-.5,.9])cyl(.08,.08,2.8,0x6b4226,x,1.4,z,shop);for(let i=0;i<9;i++)box(.4,.14,2,i%2?0xffffff:0xd04030,-1.6+i*.4,2.85,.2,shop);sign('المتجر',0,2.3,-.55,shop);
 for(let i=0;i<5;i++)egg0(shop,-1+i*.25,1.18);oval(.3,.3,.4,0xffffff,1,1.38,0,shop);oval(.16,.16,.16,0xffffff,1,1.7,.2,shop);rect(-8,10,3.6,1.5);
-const vend=group(8,10);vend.rotation.y=Math.PI;box(1.8,2.7,1,0xc0392b,0,1.45,0,vend);box(2,.2,1.2,0x3a2416,0,.1,0,vend);box(2,.25,1.2,0xf2c14e,0,2.92,0,vend);box(1.15,1.3,.04,0x23343d,-.22,1.75,-.51,vend);
+const vend=group(8,10);box(1.8,2.7,1,0xc0392b,0,1.45,0,vend);box(2,.2,1.2,0x3a2416,0,.1,0,vend);box(2,.25,1.2,0xf2c14e,0,2.92,0,vend);box(1.15,1.3,.04,0x23343d,-.22,1.75,-.51,vend);
 for(let r=0;r<3;r++){box(1.1,.04,.12,0xcccccc,-.22,1.3+r*.42,-.56,vend);for(let k=0;k<5;k++)oval(.075,.1,.075,[0xfff6e6,0xf0cfa0,0xc98a55][r],-.64+k*.21,1.42+r*.42,-.57,vend)}
 box(.38,.3,.05,0x7dffb0,.63,2,-.52,vend);for(let i=0;i<9;i++)box(.08,.08,.05,0xeeeeee,.52+(i%3)*.11,1.65-(i/3|0)*.11,-.52,vend);box(.06,.18,.05,0x222222,.63,1.15,-.52,vend);box(1.2,.35,.1,0x1a1a1a,-.2,.6,-.51,vend);
 for(let i=0;i<7;i++)oval(.05,.05,.05,i%2?0xffffff:0xffdd33,-.75+i*.25,2.62,-.53,vend);sign('آلة بيع البيض',0,3.4,-.5,vend);rect(8,10,2,1.2);
@@ -122,13 +122,27 @@ function spawn(i,d){const[x,z]=PL[i],ty=S.coops[i].type,g=group(x+R(-4,4),z+R(0,
  birds.push({i,d,g,head,legs,wings,t:0,dir:null,lay:R(6,14),mark:oval(.08,.08,.08,0xff2020,0,tur?1.6:1.3,0,g)})}
 const newBird=(i,age,k=0)=>{const d={k,age,sick:false};S.coops[i].birds.push(d);spawn(i,d)};
 S.coops.forEach((c,i)=>{buildCoop(i);if(c)c.birds.forEach(d=>spawn(i,d))});
+const O=(x,z)=>group(x,z);
+const mill=O(-9,-17);cyl(.7,1.2,4.5,0xe8d5b0,0,2.25,0,mill);cyl(0,1,1,0xb8332a,0,5,0,mill);const blades=group(0,0,mill);blades.position.set(0,4.2,1.1);for(let k=0;k<4;k++){const a=group(0,0,blades);a.rotation.z=k*Math.PI/2;box(.35,2,.06,0xfff8e6,0,1.1,0,a)}rect(-9,-17,2.4,2.4);
+const well=O(-7,1);cyl(.8,.85,.8,0x9b9a92,0,.4,0,well,20);cyl(.62,.62,.04,0x2f86c4,0,.81,0,well,20);for(const s of[-.7,.7])box(.12,1.6,.12,0x6b4226,s,1.4,0,well);cyl(0,1.2,.6,0x8a3b22,0,2.4,0,well,4);rect(-7,1,1.7,1.7);
+const pond=O(9,1);cyl(2.5,2.6,.08,0x9b9a92,0,.04,0,pond,30);cyl(2.25,2.25,.08,0x3fa0e0,0,.07,0,pond,30);for(let k=0;k<5;k++){const x=R(-1.4,1.4),z=R(-1.4,1.4);cyl(.28,.28,.02,0x3b8a3a,x,.13,z,pond);oval(.08,.08,.08,0xff8fb0,x,.18,z,pond)}rect(9,1,4.2,4.2);
+const tr=O(9,-17);box(2.2,.8,1.2,0x2f8f46,0,1,0,tr);box(1,1,1.1,0x2f8f46,-.6,1.8,0,tr);box(.8,.6,1.14,0x9fd8ee,-.6,1.9,0,tr);for(const[x,r]of[[-.7,.65],[.85,.42]])for(const z of[-.7,.7]){cyl(r,r,.3,0x222222,x,r,z,tr,20).rotation.x=Math.PI/2;cyl(r*.4,r*.4,.32,0xf2c14e,x,r,z,tr).rotation.x=Math.PI/2}rect(9,-17,2.6,1.8);
+for(const[x,z]of[[-12,18],[12,18],[23,-18]]){for(const[a,y]of[[-.6,.5],[.6,.5],[0,1.4]])cyl(.55,.55,1,0xe3bd55,x+a,y,z,scene,18).rotation.x=Math.PI/2;rect(x,z,2.3,1.1)}
+for(const[x,z]of[[-3,7],[3,7],[-3,-7],[3,-7]]){cyl(.07,.1,2.4,0x34495e,x,1.2,z);oval(.22,.25,.22,0xffe9a0,x,2.55,z);rect(x,z,.2,.2)}
+const flies=[0,1,2,3,4,5].map(k=>{const g=group(R(-10,10),R(-8,12)),w=[-1,1].map(s=>oval(.09,.012,.07,[0xff8a3d,0xb06cff,0xffe14d][k%3],s*.08,0,0,g));return{g,k,w,x:g.position.x,z:g.position.z}});
+const dog=group(2,15);oval(.22,.22,.4,0xc98a4a,0,.45,0,dog);oval(.19,.19,.19,0xc98a4a,0,.72,.36,dog);oval(.09,.08,.13,0xfff3d6,0,.66,.52,dog);oval(.035,.035,.035,0x222222,0,.69,.65,dog);for(const s of[-1,1]){oval(.06,.15,.05,0x6b4226,s*.18,.78,.33,dog);oval(.028,.028,.028,0x111111,s*.08,.78,.52,dog);for(const z of[-.22,.22])cyl(.055,.05,.35,0xc98a4a,s*.13,.17,z,dog)}const tail=cyl(.02,.05,.35,0xc98a4a,0,.65,-.42,dog);tail.rotation.x=-.7;
+function alive(now,dt){blades.rotation.z+=dt*.8;for(const f of flies){const t=now/1500+f.k*2;f.g.position.set(f.x+Math.sin(t)*2,1+Math.sin(t*3)*.3,f.z+Math.cos(t*.7)*2);f.w.forEach((w,i)=>w.rotation.z=Math.sin(now/60)*(i?1:-1))}
+ const q=dog.position,dx=cam.position.x-q.x,dz=cam.position.z-q.z,l=Math.hypot(dx,dz);if(l>2.2){const nx=q.x+dx/l*dt*3,nz=q.z+dz/l*dt*3;if(!hit(nx,q.z))q.x=nx;if(!hit(q.x,nz))q.z=nz}dog.rotation.y=Math.atan2(dx,dz);tail.rotation.z=Math.sin(now/90)*.5}
 let incG,incEgg;function buildInc(){if(!S.inc||incG)return;incG=group(0,13);rect(0,13,1.15,.85);box(1.1,.7,.8,0x8a5a30,0,.35,0,incG);box(1,.4,.7,0xf2f2f2,0,.9,0,incG);box(.7,.02,.45,0x6fb8d8,0,1.11,0,incG);incEgg=egg(1,incG,0,1.2,0);sign('الحاضنة',0,1.8,0,incG).scale.setScalar(.6)}buildInc();
 const skin=0xd9a47c,hand=group(0,0,cam);hand.position.set(0,-.36,-.66);
 for(const s of[-1,1]){const a=group(0,0,hand);a.position.set(s*.2,0,0);a.rotation.y=s*.25;cyl(.05,.075,.34,0x2f6fb0,0,-.05,.2,a,16).rotation.x=-1.35;cyl(.056,.056,.04,0xf2c14e,0,-.012,.045,a,16).rotation.x=-1.35;oval(.05,.035,.07,skin,0,0,-.015,a);for(let k=0;k<4;k++)oval(.012,.014,.05,skin,(k-1.5)*.022,.005,-.085,a);oval(.018,.02,.045,skin,-s*.05,.02,-.05,a)}
 const carton=group(0,0,hand),slots=group(0,0,carton);
-function fill(){while(slots.children.length)slots.remove(slots.children[0]);carton.visible=!!S.box;if(!S.box)return;const n=S.box>6?6:3,r=S.box/n,w=n*.052+.02,d=r*.045+.02;
- box(w,.03,d,0xb9a58a,0,0,-.03,slots);for(const s of[-1,1]){box(w,.035,.01,0xa08c70,0,.025,-.03+s*d/2,slots);box(.01,.035,d,0xa08c70,s*w/2,.025,-.03,slots)}
- S.carton.forEach((t,k)=>egg(t,slots,((k%n)-(n-1)/2)*.052,.04,-.03+((k/n|0)-(r-1)/2)*.045,.21))}
+function fill(){while(slots.children.length)slots.remove(slots.children[0]);carton.visible=!!S.box;if(!S.box)return;const n=S.box>6?6:3,r=S.box/n,u=.055,w=n*u+.016,d=r*u+.016,C=0xb7ab93,D=0x9d917b,at=(k,m)=>[(k-(n-1)/2)*u,-.03+(m-(r-1)/2)*u];
+ box(w,.016,d,D,0,.008,-.03,slots);
+ for(let m=0;m<r;m++)for(let k=0;k<n;k++){const[x,z]=at(k,m);cyl(.026,.017,.028,C,x,.029,z,slots,12)}
+ for(let m=0;m<r-1;m++)for(let k=0;k<n-1;k++){const[x,z]=at(k+.5,m+.5);cyl(.004,.015,.06,C,x,.045,z,slots,8)}
+ if(S.box<30){const l=group(0,0,slots);l.position.set(0,.02,-.03-d/2);l.rotation.x=-.3;box(w,d,.008,C,0,d/2,-.004,l);box(w*.62,d*.5,.004,0xfff3d6,0,d/2,.002,l);box(w*.5,d*.12,.003,0xd04030,0,d/2,.005,l)}
+ S.carton.forEach((t,k)=>{const[x,z]=at(k%n,k/n|0);egg(t,slots,x,.062,z,.21)})}
 S.box??=S.carton.length?12:0;S.spare??=[];fill();
 const CP={6:10,12:20,30:50};
 let tab=0;
@@ -166,6 +180,7 @@ const near=(x,z,r)=>Math.hypot(cam.position.x-x,cam.position.z-z)<r;
 const room=k=>S.coops.findIndex(c=>c&&c.type===k&&c.birds.length<12);
 const hit=(x,z)=>cols.some(L=>L.some(([a,b,c,d])=>Math.hypot(x-Math.max(a,Math.min(x,c)),z-Math.max(b,Math.min(z,d)))<.3));
 function actions(){const A=[];
+ if(near(-7,1,2.2))A.push(['🪣 املأ دلو ماء مجاناً',()=>{if(S.inv.water>=5)return say('لديك دلاء كافية');S.inv.water++;SND.pop();say('امتلأ الدلو')}]);
  if(near(-8,10,3.6))A.push(['🛒 افتح المتجر',openShop]);
  if(near(8,10,3.2)&&S.box){A.push(['💰 بع البيض فقط',()=>sell(false)]);A.push(['📦 بع العلبة مع البيض',()=>sell(true)])}
  PL.forEach(([x,z],i)=>{if(!near(x,z,6.2))return;const c=S.coops[i],I=S.inv;
@@ -253,6 +268,7 @@ function loop(now){const dt=paused&&!conn?0:Math.min((now-last)/1000,.05);last=n
  $('money').textContent=S.money;$('eggs').textContent=S.box?S.carton.length+'/'+S.box:'لا علبة';$('num').textContent=birds.length;
  $('info').textContent=I&&I.egg?`الحاضنة: ${Math.ceil(I.left)} ثانية`:S.coops.map((c,i)=>c?`${c.name}: علف ${Math.round(c.food)}% ماء ${Math.round(c.water)}%`:'').map((v,k)=>v&&near(PL[k][0],PL[k][1],7)?v:'').join('');
  if((save+=dt)>2){save=0;save_()}
+ alive(now,dt);
  ren.render(scene,cam);requestAnimationFrame(loop)}
 say('أنت في الغابة ومعك 150$. اشترِ حظيرة وعلبة ودجاجة');requestAnimationFrame(loop);
 </script>
