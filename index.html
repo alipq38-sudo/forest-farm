@@ -63,6 +63,8 @@ button{border:2px solid #8a5418;border-radius:16px;background:linear-gradient(#f
 #act .go{background:linear-gradient(#d9ffc2,#7ed957 50%,#47a832);border-color:#215c17}#act .blue{background:linear-gradient(#e0f4ff,#7ecbff 50%,#3b96e0);border-color:#14528a}
 #act .red,#act .sell{background:linear-gradient(#ffe0da,#ff8a75 50%,#e0432f);border-color:#7d1f15;color:#3b0803}#act .sell{font-size:15px;min-height:52px}#act .arm{background:linear-gradient(#fff7b0,#ffd21f);animation:pulse .6s infinite alternate}@keyframes pulse{to{transform:scale(1.07)}}
 #menu button{border-radius:20px!important;min-height:52px}#menu #exit,#menu #multi{background:linear-gradient(#e0f4ff,#7ecbff 50%,#3b96e0);border-color:#14528a}#menu #opts,#menu #mute{background:linear-gradient(#f0e4ff,#c6a4f5 50%,#8f63d2);border-color:#47247d}#menu #savebtn,#menu #help{background:linear-gradient(#fff6d8,#ffd66b 48%,#f4ab2c)}#menu #leave{background:linear-gradient(#eee,#c9c9c9 50%,#999);border-color:#555}
+#menu{background:radial-gradient(circle at 82% 12%,#fff3a0 0 34px,#ffe06a55 35px 60px,transparent 61px),radial-gradient(ellipse 90% 34% at 10% 104%,#4f9a35 0 70%,transparent 71%),radial-gradient(ellipse 100% 40% at 92% 106%,#3d7f2b 0 70%,transparent 71%),linear-gradient(#4aa3e8,#bfe8ff 60%,#8fd06a)!important;color:#23451f!important}
+#menu>div:first-child{animation:hop 1.2s ease-in-out infinite alternate;font-size:58px}@keyframes hop{to{transform:translateY(-9px)}}#menu h1{color:#fff}#note{font-weight:bold}
 </style>
 </head>
 <body>
@@ -71,7 +73,7 @@ button{border:2px solid #8a5418;border-radius:16px;background:linear-gradient(#f
 <div id="info" style="position:fixed;top:calc(96px + env(safe-area-inset-top,0px));width:100%;text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 3px #000;pointer-events:none"></div>
 <div id="shop" class="box" style="display:none;position:fixed;inset:8% 14px;overflow:auto;padding:12px;z-index:5"></div>
 <button id="pause" style="position:fixed;left:10px;top:calc(62px + env(safe-area-inset-top,0px))">☰</button>
-<div id="menu" class="ov"><div style="font-size:64px">🐔🦆🦃</div><h1 style="margin:0">مزرعة الغابة</h1><button id="go">▶ متابعة اللعب</button><button id="exit">🚪 الخروج من الحظيرة</button><button id="mute">🔊</button><button id="leave">🔌 مغادرة الغرفة</button><button id="multi">👥 لعب مع صديق</button><button id="opts">⚙️ الإعدادات</button><button id="savebtn">💾 حفظ التقدم</button><button id="help">❓ طريقة اللعب</button><button id="new">🆕 لعبة جديدة</button><div id="note" style="max-width:280px;text-align:center"></div></div>
+<div id="menu" class="ov"><div style="font-size:64px">🐔🦆🦃</div><h1 style="margin:0">مزرعة الغابة</h1><div style="font-size:15px;font-weight:bold">ربِّ حيواناتك وكبّر مزرعتك 🌾</div><button id="go">▶ متابعة اللعب</button><button id="exit">🚪 الخروج من الحظيرة</button><button id="rejoin">🔁 العودة إلى غرفتي</button><button id="mute" hidden>🔊</button><button id="leave">🔌 مغادرة الغرفة</button><button id="multi">👥 لعب مع صديق</button><button id="opts">⚙️ الإعدادات</button><button id="savebtn" hidden>💾 حفظ التقدم</button><button id="help">❓ طريقة اللعب</button><button id="new">🆕 لعبة جديدة</button><div id="note" style="max-width:280px;text-align:center"></div></div>
 <div id="namer" class="ov" style="display:none"><b>اسم الحظيرة</b><input id="nm" maxlength="14" style="font:18px Tahoma;padding:10px;width:220px;user-select:text;-webkit-user-select:text"><button id="nmok">حفظ الاسم</button></div>
 <div id="net" class="ov" style="display:none"><b style="font-size:22px">👥 لعب مع صديق</b><button id="oldb">🔑 فتح غرفتي السابقة</button><button id="hostb">➕ غرفة جديدة</button><input id="code" inputmode="numeric" maxlength="5" placeholder="رمز الغرفة" style="font:22px Tahoma;text-align:center;width:220px;padding:10px;user-select:text;-webkit-user-select:text"><button id="joinb">دخول الغرفة</button><div id="ns" style="text-align:center;max-width:280px"></div><button id="netx">رجوع</button></div>
 <div id="bar2"></div>
@@ -254,7 +256,7 @@ cv.onpointerdown=e=>{lid=e.pointerId;lx=e.clientX;ly=e.clientY;cv.setPointerCapt
 cv.onpointermove=e=>{if(e.pointerId!==lid)return;yaw-=(e.clientX-lx)*.006*cfg.sens;pit=Math.max(-1.2,Math.min(.8,pit-(e.clientY-ly)*.005*cfg.sens));lx=e.clientX;ly=e.clientY};
 cv.onpointerup=cv.onpointercancel=()=>lid=null;
 const keys={};onkeydown=e=>keys[e.key]=1;onkeyup=e=>keys[e.key]=0;
-let AC,cap=null,muted=false;try{muted=localStorage.getItem('mute')==='1'}catch(e){}
+let AC,cap=null,muted=false;try{muted=false}catch(e){}
 function tone(f,d=.1,type='sine',to=f,v=.12,at=0){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(Math.max(.001,v*.4*(typeof cfg==='undefined'?1:cfg.vol)),t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}
 const SND={c:()=>{for(let k=0;k<3;k++)tone(520+k*60,.07,'square',300,.04,k*.1)},d:()=>{tone(420,.14,'sawtooth',250,.06);tone(400,.14,'sawtooth',230,.06,.17)},w:()=>{tone(170,.7,'sawtooth',115,.09)},s:()=>{for(let k=0;k<5;k++)tone(k%2?430:390,.09,'sawtooth',370,.05,k*.08)},t:()=>{for(let k=0;k<7;k++)tone(k%2?620:380,.06,'triangle',300,.08,k*.05)},coin:()=>{tone(988,.08,'square',988,.06);tone(1319,.2,'square',1319,.06,.08)},pop:()=>tone(300,.1,'sine',900),click:()=>tone(600,.04,'triangle',400,.08),step:()=>tone(90,.06,'triangle',50,.15),chirp:()=>{tone(2400,.08,'sine',3400,.03);tone(2800,.1,'sine',2000,.03,.12)}};
 addEventListener('pointerdown',e=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();if(e.target.closest&&e.target.closest('button'))SND.click()});
@@ -305,7 +307,7 @@ let gkey='',rm=null;const load=k=>{try{return JSON.parse(localStorage.getItem(k)
 function save_(){if(guest){if(!gkey)return false;try{localStorage.setItem(gkey,JSON.stringify(mine()));return true}catch(e){return false}}try{localStorage.setItem('farm2',JSON.stringify(S));return true}catch(e){return false}}
 function ask(i){naming=i;paused=true;$('nm').value=S.coops[i].name;$('namer').style.display='flex'}
 $('nmok').onclick=()=>{if(guest)send({t:'name',i:naming,n:$('nm').value.trim()});S.coops[naming].name=$('nm').value.trim()||S.coops[naming].name;buildCoop(naming);$('namer').style.display='none';paused=false;save_()};
-const menu=v=>{paused=v;$('menu').style.display=v?'flex':'none';$('note').textContent='';armed=false};
+const menu=v=>{paused=v;if(v){const P=cam.position;$('exit').hidden=!PL.some(([x,z],i)=>S.coops[i]&&Math.abs(P.x-x)<5&&Math.abs(P.z-z)<5);$('leave').hidden=!conn;$('rejoin').hidden=!!conn||!load('lastRoom')}$('menu').style.display=v?'flex':'none';$('note').textContent='';armed=false};
 $('pause').onclick=()=>{save_();menu(true)};$('go').onclick=()=>menu(false);
 $('savebtn').onclick=()=>$('note').textContent=save_()?'تم حفظ التقدم ✅':'تعذر الحفظ على هذا الجهاز';
 $('help').onclick=()=>$('note').textContent='اشترِ أرضاً وطيوراً وعلبة، ضع العلف والماء، التقط البيض ثم بِعه في الآلة.';
@@ -315,10 +317,19 @@ $('new').onclick=()=>{if(guest||conn)return $('note').textContent='اخرج من
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save_()});
 let conn=null,peer=null,guest=false,netT=0,seq=1,coopSig='',birdSig='';
 const send=m=>{if(conn&&conn.open)conn.send(m)},mine=()=>({p:[cam.position.x,cam.position.z,yaw],carton:S.carton,box:S.box,spare:S.spare,hold:S.hold,cur:S.cur});
-function farmer(shirt){const g=group(0,0);for(const s of[-1,1]){cyl(.11,.1,.75,0x34495e,s*.14,.42,0,g);oval(.12,.08,.2,0x4a2c17,s*.14,.06,-.04,g);cyl(.07,.06,.6,shirt,s*.38,1.08,0,g).rotation.z=s*.2;oval(.07,.08,.07,0xd9a47c,s*.45,.76,0,g)}
- cyl(.24,.28,.65,shirt,0,1.1,0,g,16);box(.34,.4,.04,0x2c5f8a,0,1,-.27,g);oval(.21,.23,.21,0xd9a47c,0,1.66,0,g);for(const s of[-1,1])oval(.025,.03,.02,0x222222,s*.075,1.69,-.2,g);cyl(.42,.42,.04,0xe3bd55,0,1.84,0,g,20);cyl(.18,.23,.2,0xe3bd55,0,1.95,0,g,20);return g}
+function farmer(shirt){const g=group(0,0),skin=0xe8b58a,pants=0x3b5a78,limbs=[];
+ for(const s of[-1,1]){const l=group(s*.14,0,g);l.position.y=.82;cyl(.11,.09,.68,pants,0,-.34,0,l,16);oval(.11,.09,.19,0x5a3418,0,-.73,-.05,l);limbs.push(l)}
+ for(const s of[-1,1]){const a=group(s*.32,0,g);a.position.y=1.36;oval(.11,.11,.11,shirt,0,0,0,a);cyl(.08,.065,.34,shirt,s*.03,-.18,0,a,14);cyl(.055,.048,.26,skin,s*.05,-.46,0,a,14);oval(.065,.08,.055,skin,s*.055,-.63,0,a);limbs.push(a)}
+ oval(.28,.4,.19,shirt,0,1.12,0,g);oval(.25,.17,.18,pants,0,.86,0,g);box(.3,.3,.05,pants,0,1.07,-.18,g);for(const s of[-1,1]){box(.055,.34,.04,pants,s*.13,1.3,-.165,g);oval(.025,.025,.02,0xf2c14e,s*.11,1.2,-.215,g)}
+ cyl(.075,.085,.12,skin,0,1.5,0,g);oval(.2,.22,.2,skin,0,1.7,0,g);oval(.215,.17,.2,0x3a2416,0,1.78,.05,g);
+ for(const s of[-1,1]){oval(.04,.045,.02,0xffffff,s*.075,1.71,-.185,g);oval(.022,.027,.015,0x22160c,s*.075,1.708,-.203,g);box(.075,.016,.02,0x3a2416,s*.078,1.775,-.19,g);oval(.035,.055,.03,skin,s*.2,1.69,0,g);oval(.035,.022,.012,0xf29a8a,s*.12,1.645,-.168,g)}
+ oval(.03,.035,.035,0xdba478,0,1.665,-.2,g);oval(.06,.014,.012,0xa0432f,0,1.605,-.185,g);
+ cyl(.4,.42,.035,0xe3bd55,0,1.875,0,g,28);cyl(.19,.23,.17,0xe3bd55,0,1.97,0,g,24);cyl(.232,.236,.05,0xb8332a,0,1.915,0,g,24);g.limbs=limbs;return g}
 const friend=farmer(0xc0392b);friend.visible=false;sign('صديقي',0,2.4,0,friend).scale.setScalar(.5);
-const showFriend=m=>{friend.visible=true;friend.position.set(m[0],0,m[1]);friend.rotation.y=m[2]};
+let goal=null,walkT=0,swing=0;const showFriend=m=>{if(!friend.visible)friend.position.set(m[0],0,m[1]);friend.visible=true;goal=m};
+function walkFriend(dt){if(!friend.visible||!goal)return;const q=friend.position,dx=goal[0]-q.x,dz=goal[1]-q.z,l=Math.hypot(dx,dz),k=Math.min(1,dt*10);q.x+=dx*k;q.z+=dz*k;
+ friend.rotation.y+=Math.atan2(Math.sin(goal[2]-friend.rotation.y),Math.cos(goal[2]-friend.rotation.y))*k;swing+=((l>.05?1:0)-swing)*Math.min(1,dt*8);walkT+=dt*(l>.5?13:9);
+ const a=Math.sin(walkT)*.7*swing;friend.limbs.forEach((m,i)=>m.rotation.x=[a,-a,-a*.8,a*.8][i]);q.y=Math.abs(Math.cos(walkT))*.05*swing}
 function snap(){return{t:'s',S:{lamps:S.lamps,time:S.time,money:S.money,coops:S.coops,inc:S.inc,inv:S.inv},p:mine().p,eggs:eggs.map(e=>[e.id??=seq++,e.t,e.m.position.x,e.m.position.z]),birds:birds.map(b=>[b.i,b.g.position.x,b.g.position.z,b.g.rotation.y,b.g.scale.x])}}
 function onData(m){
  if(!guest){if(m.t==='pos')return showFriend(m.p);
@@ -335,7 +346,13 @@ function onData(m){
  for(let k=eggs.length-1;k>=0;k--)if(!m.eggs.some(e=>e[0]===eggs[k].id)){scene.remove(eggs[k].m);eggs.splice(k,1)}
  for(const[id,t,x,z]of m.eggs)if(!eggs.some(e=>e.id===id))eggs.push({id,t,m:egg(t,scene,x,.16,z)});
  buildInc()}
-function wire(c){conn=c;c.on('open',()=>{if(!guest&&rm)send({t:'hello',id:rm.id});$('net').style.display='none';menu(false);say('اتصل صديقك 🎉')});c.on('data',onData);c.on('close',()=>{save_();friend.visible=false;conn=null;if(guest){alert('انقطع الاتصال');location.reload()}else say('خرج صديقك')})}
+let seen=0;
+function end(msg){const c=conn;if(!c)return;save_();conn=null;friend.visible=false;goal=null;try{c.close()}catch(e){}if(guest){try{sessionStorage.setItem('left',msg)}catch(e){}location.reload()}else say(msg)}
+function wire(c){conn=c;seen=Date.now();c.on('open',()=>{seen=Date.now();if(!guest&&rm)send({t:'hello',id:rm.id});$('net').style.display='none';menu(false);say('اتصل صديقك 🎉')});c.on('data',m=>{seen=Date.now();if(m.t==='bye')return end(guest?'خرج صاحب الغرفة':'خرج صديقك');onData(m)});c.on('close',()=>{if(conn===c)end(guest?'انتهت الغرفة':'خرج صديقك')})}
+setInterval(()=>{if(conn&&conn.open&&!document.hidden&&Date.now()-seen>20000)end('انقطع الاتصال مع صديقك')},2000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)seen=Date.now()});
+addEventListener('pagehide',()=>send({t:'bye'}));
+const remember=r=>{try{localStorage.setItem('lastRoom',JSON.stringify(r))}catch(e){}};
 let room_='';
 function invite(){if(location.hostname==='localhost'){const t='العب معي في مزرعة الغابة، رمز الغرفة: '+room_;if(navigator.share)navigator.share({text:t}).catch(()=>{});else say('أرسل الرمز '+room_+' لصديقك');return}const u=location.origin+location.pathname+'?room='+room_;if(navigator.share)navigator.share({title:'مزرعة الغابة',text:'العب معي',url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>say('نُسخ رابط الدعوة'));else prompt('انسخ الرابط',u)}
 function net(join,again){if(typeof Peer==='undefined')return $('ns').textContent='لا يوجد اتصال بالإنترنت';
@@ -343,7 +360,7 @@ function net(join,again){if(typeof Peer==='undefined')return $('ns').textContent
  peer&&peer.destroy();$('ns').textContent='جارٍ الاتصال...';peer=join?new Peer():new Peer('forestfarm-'+code);
  const fail=t=>$('ns').textContent=t,timer=setTimeout(()=>{if(!peer.open)fail('لم يتم الاتصال بالخادم. هذه الصفحة قد تمنع الاتصال، شغّل اللعبة من رابط GitHub Pages')},9000);
  peer.on('error',e=>{clearTimeout(timer);fail(e.type==='peer-unavailable'?'لا توجد غرفة بهذا الرمز':e.type==='unavailable-id'?'الرمز مستخدم، اضغط إنشاء غرفة مرة أخرى':'تعذر الاتصال. تأكد من الإنترنت، وشغّل اللعبة من رابط GitHub Pages')});
- peer.on('open',()=>{clearTimeout(timer);if(join){if(guest)return;const c=peer.connect('forestfarm-'+code,{reliable:true});c.on('open',()=>{save_();guest=true;eggs.forEach(e=>scene.remove(e.m));eggs.length=0;S.carton=[];S.box=0;S.spare=[];S.hold=[];fill()});wire(c)}else{rm=old||rm&&rm.code===code&&rm||{code,id:code+'-'+Date.now().toString(36)};try{localStorage.setItem('room',JSON.stringify(rm))}catch(e){}$('oldb').style.display='';room_=code;$('ns').innerHTML='✅ الغرفة جاهزة<div style="font-size:44px;letter-spacing:6px;user-select:text">'+code+'</div><button id="inv">📨 إرسال رابط الدعوة</button>';$('inv').onclick=invite}});
+ peer.on('open',()=>{clearTimeout(timer);if(join){if(guest)return;const c=peer.connect('forestfarm-'+code,{reliable:true});c.on('open',()=>{save_();remember({join:code});guest=true;eggs.forEach(e=>scene.remove(e.m));eggs.length=0;S.carton=[];S.box=0;S.spare=[];S.hold=[];fill()});wire(c)}else{remember({host:1});rm=old||rm&&rm.code===code&&rm||{code,id:code+'-'+Date.now().toString(36)};try{localStorage.setItem('room',JSON.stringify(rm))}catch(e){}$('oldb').style.display='';room_=code;$('ns').innerHTML='✅ الغرفة جاهزة<div style="font-size:44px;letter-spacing:6px;user-select:text">'+code+'</div><button id="inv">📨 إرسال رابط الدعوة</button>';$('inv').onclick=invite}});
  peer.on('disconnected',()=>{if(!peer.destroyed)setTimeout(()=>peer.disconnected&&!peer.destroyed&&peer.reconnect(),1000)});
  if(!join)peer.on('connection',c=>{if(conn&&conn.open)return c.close();wire(c)})}
 $('multi').onclick=()=>$('net').style.display='flex';$('netx').onclick=()=>$('net').style.display='none';$('hostb').onclick=()=>{if(!guest){if(conn)conn.close();conn=null;rm=null;net(false)}};$('oldb').onclick=()=>{if(!guest&&!(conn&&conn.open))net(false,true)};$('oldb').style.display=load('room')?'':'none';$('joinb').onclick=()=>net(true);
@@ -392,7 +409,9 @@ $('sreset').onclick=()=>{cfg={...DEF};try{localStorage.removeItem('settings')}ca
 $('opts').onclick=()=>$('set').style.display='flex';$('sclose').onclick=()=>$('set').style.display='none';
 $('run').onclick=()=>{running=!running;$('run').className=running?'on':''};applyCfg();
 $('exit').onclick=()=>{const P=cam.position,i=PL.findIndex(([x,z],i)=>S.coops[i]&&Math.abs(P.x-x)<5&&Math.abs(P.z-z)<5);if(i<0)return $('note').textContent='أنت لست داخل حظيرة';const[x,z]=spot(i,0,6.5);P.x=x;P.z=z;menu(false)};
-$('leave').onclick=()=>{if(!conn)return $('note').textContent='أنت لست في غرفة';save_();if(guest)location.reload();else{conn.close();conn=null;friend.visible=false;$('note').textContent='غادرت الغرفة'}};
+$('leave').onclick=()=>{send({t:'bye'});$('note').textContent='جارٍ الخروج...';setTimeout(()=>end('غادرت الغرفة'),300);if(!guest)setTimeout(()=>menu(true),350)};
+$('rejoin').onclick=()=>{const r=load('lastRoom');if(!r||conn)return;$('net').style.display='flex';if(r.join){$('code').value=r.join;net(true)}else net(false,true)};
+menu(true);try{const m=sessionStorage.getItem('left');if(m){sessionStorage.removeItem('left');$('note').textContent=m}}catch(e){}
 let zooSig='';
 function zoo(){const n=Object.keys(KIND).map(k=>S.coops.reduce((a,c)=>a+(c&&c.type===k?c.birds.length:0),0)),sig=n.join();if(sig===zooSig)return;zooSig=sig;$('zoo').innerHTML=Object.keys(KIND).map((k,i)=>`<span>${KIND[k].i}<b>${n[i]}</b></span>`).join('')}
 function loop(now){const dt=paused&&!conn?0:Math.min((now-last)/1000,.05);last=now;
@@ -414,7 +433,8 @@ function loop(now){const dt=paused&&!conn?0:Math.min((now-last)/1000,.05);last=n
   else b.head.rotation.x=Math.max(0,Math.sin(now/200+i))*.5;
   if(b.big){b.full.visible=!!d.ready;if(ok&&d.age>=GROW&&!d.ready&&(b.lay-=dt)<0){d.ready=true;d.shorn=false;b.lay=R(25,40)}}
   else if(ok&&d.age>=45&&(b.lay-=dt)<0&&eggs.length<40){b.lay=R(12,24);const r=Math.random(),j=BR[d.k||0]?.w.findIndex(v=>r<v),t=(c.type==='d'?4:c.type==='t'?5:Math.min(j<0?3:j,d.k===3?3:2))+10*(d.k||0);if(c.machine){if(c.machine.length<60)c.machine.push(t)}else eggs.push({t,m:egg(t,scene,q.x,.16,q.z)})}}
- const I=S.inc;if((netT+=dt)>.15){netT=0;send(guest?{t:'pos',p:mine().p}:snap())}
+ const I=S.inc;walkFriend(dt);if(f||s){const w=Math.sin(now/(running?80:120));hand.position.y=-.36+w*.012;hand.position.x=Math.cos(now/(running?160:240))*.012}
+ if((netT+=dt)>.1){netT=0;send(guest?{t:'pos',p:mine().p}:snap())}
  if((amb-=dt)<0&&!night){amb=R(9,18);const b=birds.find(b=>near(b.g.position.x,b.g.position.z,9)&&Math.random()<.4);b?SND[S.coops[b.i].type]():SND.chirp()}
  if((f||s)&&!paused&&(stepT-=dt)<0){stepT=.38}
  const E_=I&&I.eggs||[];
